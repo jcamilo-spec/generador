@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: white; padding: 15px; color: #37352f; }
+        input { width: 100%; padding: 12px; border: 2px solid #efefef; border-radius: 8px; font-size: 16px; box-sizing: border-box; outline: none; margin-bottom: 20px; }
+        input:focus { border-color: #2383e2; }
+        .section-title { font-size: 11px; font-weight: 700; color: #91918e; text-transform: uppercase; margin: 20px 0 8px 0; border-bottom: 1px solid #efefef; }
+        .block { background: #f7f6f3; padding: 12px; border-radius: 6px; margin-bottom: 10px; position: relative; border: 1px solid #eee; }
+        .copy-btn { position: absolute; top: 8px; right: 8px; background: #2383e2; color: white; border: none; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 11px; font-weight: 600; z-index: 10; }
+        .content { font-size: 14px; white-space: pre-wrap; padding-right: 50px; }
+        a { color: #2383e2; text-decoration: underline; font-weight: 500; }
+        /* Área invisible para el truco del copiado */
+        #temp-editor { position: absolute; left: -9999px; top: 0; }
+    </style>
+</head>
+<body>
+
+    <input type="text" id="userInput" placeholder="Usuario + ENTER..." onkeypress="if(event.key==='Enter') generate()">
+    <div id="temp-editor" contenteditable="true"></div>
+
+    <div id="results" style="display:none;">
+        <div class="section-title">Twitter</div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('tw1')">Copiar</button><div id="tw1" class="content"></div></div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('tw2')">Copiar</button><div id="tw2" class="content"></div></div>
+
+        <div class="section-title">Telegram (Formato Hipervínculo)</div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('tg1')">Copiar</button><div id="tg1" class="content"></div></div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('tg2')">Copiar</button><div id="tg2" class="content"></div></div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('tg3')">Copiar</button><div id="tg3" class="content"></div></div>
+
+        <div class="section-title">Sharesome</div>
+        <div class="block"><button class="copy-btn" onclick="copyRich('sh1')">Copiar</button><div id="sh1" class="content"></div></div>
+    </div>
+
+    <script>
+        function generate() {
+            const u = document.getElementById('userInput').value.trim();
+            if(!u) return;
+
+            const lTW = `https://amateur.tv/${u}/?utm_source=X&utm_medium=social&utm_content=model`;
+            const lTWP = `https://amateur.tv/${u}/?utm_source=Xamaplus&utm_medium=social&utm_content=model`;
+            const lTG = `https://amateur.tv/${u}/?utm_source=telegram&utm_medium=social&utm_content=model`;
+            const lSH = `https://es.amateur.tv/${u}/?a=d487cd98-bb51-408f-a5b3-65484b07aba7&utm_medium=Sharesome&utm_creative=&t=Sharesome%7CSocial&utm_campaign=Social`;
+            const short = `amateur.tv/${u}`;
+
+            document.getElementById('tw1').innerHTML = `<a href="${lTW}">${lTW}</a>`;
+            document.getElementById('tw2').innerHTML = `🟢 Online\n<a href="${lTWP}">${lTWP}</a>`;
+            
+            // Aquí está la clave: el HTML que Telegram reconocerá
+            document.getElementById('tg1').innerHTML = `🟢 EN DIRECTO\n\nMira su show aquí 👇🏻\n<a href="${lTG}">${short}</a>`;
+            document.getElementById('tg2').innerHTML = `🟢 EN VIVO\n\nÚnete aquí ⬇️\n<a href="${lTG}">${short}</a>`;
+            document.getElementById('tg3').innerHTML = `🟢 LIVE\n\n¡No te pierdas su show! 👇🏻\n<a href="${lTG}">${short}</a>`;
+            
+            document.getElementById('sh1').innerHTML = `🟢 Online\n👉🏼 <a href="${lSH}">${lSH}</a>`;
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function copyRich(id) {
+            const source = document.getElementById(id);
+            const tempEditor = document.getElementById('temp-editor');
+            
+            // 1. Limpiamos y pasamos el contenido al editor invisible
+            tempEditor.innerHTML = source.innerHTML.replace(/\n/g, '<br>');
+
+            // 2. Seleccionamos el contenido del editor invisible
+            const range = document.createRange();
+            range.selectNodeContents(tempEditor);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+
+            try {
+                // 3. Ejecutamos el copiado (esto captura el HTML real)
+                document.execCommand('copy');
+                
+                // Feedback visual en el botón
+                const btn = event.target;
+                const oldTxt = btn.innerText;
+                btn.innerText = "¡OK!";
+                setTimeout(() => btn.innerText = oldTxt, 1000);
+            } catch (err) {
+                console.error("Error al copiar");
+            }
+            
+            // 4. Limpiamos selección
+            selection.removeAllRanges();
+        }
+    </script>
+</body>
+</html>
